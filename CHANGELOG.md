@@ -17,6 +17,12 @@ project uses semantic versioning.
 - README and `docs/CURSOR_MCP.md`: copy-paste MCP prompts (EN/Vi), GitHub raw URL
   for [`docs/AI_CONTRACT.md`](docs/AI_CONTRACT.md) when the workspace has no repo
   clone (e.g. global `kt` only).
+- **Research-grade prompts**: the EN/Vi sample prompts now explicitly drive deep
+  decomposition (per-type unit roles, symbol propagation for R3, requires/cites
+  hygiene, coverage gate over every equation / def / theorem / proof / algorithm
+  / dataset / ablation, KaTeX-friendly math delimiters). Short prompts were
+  producing shallow trees; the new ones target a 4–7 level tree with >= 20 leaves
+  for a typical paper.
 
 ## [0.1.0] - 2026-05-16
 

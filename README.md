@@ -123,28 +123,135 @@ https://github.com/buimanhtoan-it/known-tree/blob/main/docs/AI_CONTRACT.md).
 
 ### Sample prompts (use the MCP effectively)
 
-If the workspace is not this repo (e.g. you only installed `kt` globally), the model cannot read `./docs/AI_CONTRACT.md` locally—have it open the **canonical contract URL** embedded in each prompt below, or paste [`docs/AI_CONTRACT.md`](docs/AI_CONTRACT.md) yourself.
+These prompts are tuned for a **research-grade tree**: deep, exhaustive, and useful for understanding the paper's mechanism — not a one-line summary. They push the model toward many small units, faithful equations, and explicit symbol dependencies (so the verifier's R3 graph is real).
 
-The model should only use the six MCP tools from known-tree: `get_ast`, `list_units`, `propose_unit`, `write_unit`, `verify_all`, and `finish`.
+If the workspace is not this repo (e.g. you only installed `kt` globally), the model cannot read `./docs/AI_CONTRACT.md` locally — point it at the canonical raw URL embedded below, or paste [`docs/AI_CONTRACT.md`](docs/AI_CONTRACT.md) into the chat yourself.
 
-**English — full extraction**
+The model must only use the six MCP tools from known-tree: `get_ast`, `list_units`, `propose_unit`, `write_unit`, `verify_all`, and `finish`.
 
-```text
-You are connected to the "known-tree" MCP. Env: KT_PAPER, KT_UNITS, KT_CACHE (already set by the server).
-
-1. Fetch and follow the orchestrator contract at https://raw.githubusercontent.com/buimanhtoan-it/known-tree/main/docs/AI_CONTRACT.md (same as docs/AI_CONTRACT.md in the repo)—schemas, verifier rules, unit boundaries, and tool loop—exactly.
-2. Build the atomic knowledge tree for the paper at KT_PAPER. Output units under KT_UNITS.
-3. Use only these MCP tools: get_ast, list_units, propose_unit, write_unit, verify_all, finish. Follow the loop in the contract: get_ast → for each chunk propose_unit → write_unit (repair until propose_unit is clean) → verify_all when needed → finish only when verify_all is ok=true.
-4. Stop only when finish returns ok=true. If verify fails, fix units and re-run verify_all before calling finish.
-```
-
-**Tiếng Việt — tóm tắt cùng mục tiêu**
+**English — research-grade extraction (recommended)**
 
 ```text
-Đọc kỹ contract tại https://raw.githubusercontent.com/buimanhtoan-it/known-tree/main/docs/AI_CONTRACT.md (tương đương docs/AI_CONTRACT.md trong repo). Dựng cây kiến thức cho bài ở KT_PAPER, ghi unit vào KT_UNITS. Chỉ dùng đúng 6 tool MCP: get_ast, list_units, propose_unit, write_unit, verify_all, finish. Lặp propose/write cho từng chunk, dùng list_units khi cần đồng bộ trạng thái đĩa, chạy verify_all trước finish, chỉ finish khi verify_all ok=true.
+You are connected to the "known-tree" MCP server. Env vars set by the server: KT_PAPER (input .tex), KT_UNITS (output dir), KT_CACHE.
+
+Goal: build a research-grade atomic knowledge tree of the paper at KT_PAPER. The tree must be detailed enough for a graduate student to (a) reconstruct every equation, (b) trace every symbol back to its definition, and (c) reproduce the method and experiments. Shallow summaries are a failure.
+
+[0] Bind the contract
+- Fetch https://raw.githubusercontent.com/buimanhtoan-it/known-tree/main/docs/AI_CONTRACT.md and obey it exactly: UnitDraft schema, R1..R7, atomicity, anti-patterns. If you cannot fetch the URL, ask the user to paste docs/AI_CONTRACT.md and stop.
+
+[1] Survey before writing
+- Call get_ast() once with no args. Read every chunk. Build an outline of: title and authors; every section/subsection; every numbered equation; every Definition / Lemma / Theorem / Corollary / Proof / Assumption / Remark; every algorithm or pseudocode block; every dataset, training setup, ablation, and table/figure that carries a claim.
+- Nothing in the AST should be unaccounted for. If a chunk is too coarse, re-call get_ast({ section_id }) to refine.
+
+[2] Plan the decomposition (atomic units)
+Use the schema's type vocabulary deliberately:
+- definition: one named concept / notation / operator per unit.
+- assumption: a stated condition (data, model, regularity, optimization regime).
+- theorem / lemma: a single formal claim. Its proof must be a separate child unit of type proof.
+- method: an algorithm or architectural block. Decompose hierarchically (e.g. transformer → encoder → self_attention → scaled_dot_product → softmax_normalization).
+- experiment: one setup = dataset + protocol + metric.
+- result: a single empirical outcome (one ablation, one table row, one curve).
+- observation: a non-formal but useful claim (intuition, design rationale, limitation, qualitative finding).
+Prefer many small units over a few big ones. A unit that only groups children with no claim of its own is an anti-pattern — drop it and re-parent.
+
+[3] Fill each unit with research-grade content
+- body_markdown (<= 300 words): (a) state the claim in your own words, (b) introduce every symbol the unit owns, (c) explain WHY this unit is needed by its parent/requires, (d) record assumptions or boundary conditions, (e) when a derivation is non-obvious, sketch it in 1–3 lines. Never paraphrase the original prose verbatim — add insight or symbolic reformulation.
+- equations_tex: at most ONE main equation, the one the unit is "about". Never split a single equation across units; never stuff several equations into one unit. Put auxiliary equations into child units of type definition or lemma.
+- defines_symbols: every NEW symbol introduced by this unit, including indexed forms (e.g. ["q_i","k_i","v_i","d_k"]). R3 only lets descendants/dependents use symbols defined here or in an ancestor — be precise or dependents will fail verification.
+- requires: every other written unit whose definitions or claims are actually used. Definitions a unit depends on must already exist (R1). Keep parent + requires acyclic (R2).
+- cites: external bib keys ({ key, external: true }) and internal cross-references to other unit ids ({ key, external: false }) so R6 stays clean.
+- explains_parent (<= 240 chars): one sentence answering "why does the parent need this child?".
+- Math in body_markdown: use LaTeX delimiters \( … \), \[ … \], or $$ … $$ — the viewer renders these with KaTeX. A single $ … $ becomes monospace code, not math.
+
+[4] Write loop (per chunk and per atomic claim)
+- draft = build the unit per [3]
+- res = propose_unit(draft) → if not ok, fix using the error messages and call propose_unit again. NEVER call write_unit until propose_unit returns ok.
+- write_unit(draft). The server runs an incremental verify; treat any rule failure as a blocker before the next write.
+- Use list_units() whenever you need to confirm what is already on disk before deciding requires/cites.
+
+[5] Coverage gate before finish
+Re-walk the AST and confirm every one of the following has a unit:
+- every numbered equation
+- every Definition / Lemma / Theorem / Corollary / Proof / Assumption / Remark
+- every algorithm / pseudocode / training procedure
+- every dataset, every metric, every experimental setup
+- every ablation row, every reported result, every notable observation
+A real paper typically produces a tree 4–7 levels deep with 20+ leaves. If a section has fewer than one unit per substantive paragraph, you under-decomposed — split and rewrite.
+
+[6] Verify and finish
+- Call verify_all(). For every R1..R7 violation, fix the offending unit with write_unit (same id overwrites) and re-run verify_all.
+- Only when verify_all returns ok=true, call finish(); this emits tree.json under KT_UNITS.
+
+Hard constraints (do not break):
+- Use only the 6 MCP tools — no shell, no file system writes outside write_unit.
+- ids are snake_case ASCII.
+- explains_parent <= 240 chars; body_markdown <= 300 words; one main equation per unit.
+- Parent/child types must respect ALLOWED_CHILD_TYPES in the schema.
+- Exactly one root (parent: null).
 ```
 
-**Math in `body_markdown` (viewer):** the HTTP viewer typesets LaTeX with KaTeX. Prefer inline `\(...\)` or display `\[...\]` (or `$$...$$` blocks). Do not rely on a single `$…$` for formulas—that form is rendered as monospace `code` by the tiny markdown preprocessor.
+**Tiếng Việt — phiên bản nghiên cứu sâu**
+
+```text
+Bạn đang kết nối tới MCP server "known-tree". Server đã set sẵn các biến môi trường: KT_PAPER (file .tex đầu vào), KT_UNITS (thư mục output), KT_CACHE.
+
+Mục tiêu: xây cây tri thức nguyên tử mức nghiên cứu cho bài tại KT_PAPER. Cây phải đủ chi tiết để một học viên cao học có thể (a) tái tạo mọi công thức, (b) truy nguyên mọi ký hiệu về nơi định nghĩa, và (c) tái lập phương pháp + thí nghiệm. Tóm tắt nông là KHÔNG đạt.
+
+[0] Đọc contract
+- Tải https://raw.githubusercontent.com/buimanhtoan-it/known-tree/main/docs/AI_CONTRACT.md và tuân thủ tuyệt đối: UnitDraft schema, R1..R7, tính nguyên tử, anti-patterns. Nếu không tải được, dừng lại và yêu cầu user dán docs/AI_CONTRACT.md vào chat.
+
+[1] Khảo sát trước khi viết
+- Gọi get_ast() một lần không tham số. Đọc mọi chunk. Lập outline: tiêu đề + tác giả; mọi section/subsection; mọi công thức được đánh số; mọi block Definition / Lemma / Theorem / Corollary / Proof / Assumption / Remark; mọi algorithm / pseudocode; mọi dataset, training setup, ablation, bảng/hình có claim.
+- Không được bỏ sót chunk nào. Khi chunk còn thô, gọi lại get_ast({ section_id }) để chia nhỏ.
+
+[2] Lập kế hoạch decompose (đơn vị nguyên tử)
+Dùng từ vựng type của schema có chủ đích:
+- definition: một khái niệm / ký hiệu / toán tử có tên — mỗi unit một thứ.
+- assumption: một điều kiện được giả định (dữ liệu, mô hình, tính trơn, chế độ tối ưu hoá…).
+- theorem / lemma: một mệnh đề hình thức. Chứng minh phải là unit con type proof.
+- method: một thuật toán hoặc khối kiến trúc. Decompose theo cấp (vd. transformer → encoder → self_attention → scaled_dot_product → softmax_normalization).
+- experiment: một setup = dataset + protocol + metric.
+- result: một kết quả thực nghiệm (một dòng bảng, một curve, một ablation).
+- observation: claim phi-hình thức nhưng hữu ích (trực giác, lý do thiết kế, giới hạn, quan sát định tính).
+Chọn NHIỀU unit NHỎ thay vì ít unit lớn. Unit chỉ để gom con mà không có claim riêng là anti-pattern — bỏ và gắn con vào ông.
+
+[3] Lấp nội dung từng unit ở mức nghiên cứu
+- body_markdown (<= 300 từ): (a) phát biểu claim bằng ngôn ngữ của bạn, (b) giới thiệu mọi ký hiệu unit này sở hữu, (c) giải thích VÌ SAO parent/requires cần đến unit, (d) ghi rõ giả định / điều kiện biên, (e) khi suy diễn không hiển nhiên, phác 1–3 dòng. Tuyệt đối không sao chép nguyên văn paper — phải thêm insight hoặc reformulate bằng ký hiệu.
+- equations_tex: tối đa MỘT công thức chính của unit. Không xé một công thức ra nhiều unit; không nhồi nhiều công thức vào một unit. Công thức phụ → tách thành unit con dạng definition/lemma.
+- defines_symbols: liệt kê mọi ký hiệu MỚI unit này tạo ra, bao gồm dạng có chỉ số (ví dụ ["q_i","k_i","v_i","d_k"]). R3 chỉ cho phép unit con/dependents dùng ký hiệu đã định nghĩa ở đây hoặc ở tổ tiên — sai sẽ làm verify fail.
+- requires: mọi unit khác mà unit này thực sự dùng định nghĩa hoặc claim. Mọi id trong requires phải đã được write_unit (R1). parent ∪ requires phải acyclic (R2).
+- cites: { key, external: true } cho bib ngoài, { key, external: false } cho liên kết tới unit khác trong cùng cây (giữ R6 sạch).
+- explains_parent (<= 240 ký tự): một câu trả lời "tại sao parent cần đứa con này?".
+- Công thức trong body_markdown: dùng \( … \), \[ … \] hoặc $$ … $$ (viewer dựng KaTeX). $ … $ một lần sẽ ra monospace code, KHÔNG phải math.
+
+[4] Vòng lặp viết unit (từng chunk, từng claim nguyên tử)
+- draft = soạn unit theo [3]
+- res = propose_unit(draft) → nếu không ok, sửa theo error message rồi propose_unit lại. KHÔNG gọi write_unit khi propose_unit còn lỗi.
+- write_unit(draft). Server chạy verify tăng tiến; lỗi rule là blocker trước khi viết unit kế.
+- Gọi list_units() khi cần đối chiếu trạng thái đĩa trước khi quyết định requires/cites.
+
+[5] Coverage gate trước khi finish
+Duyệt lại AST và bảo đảm các thứ sau đều có unit:
+- mọi công thức đánh số
+- mọi Definition / Lemma / Theorem / Corollary / Proof / Assumption / Remark
+- mọi algorithm / pseudocode / training procedure
+- mọi dataset, mọi metric, mọi setup thí nghiệm
+- mọi dòng ablation, mọi kết quả báo cáo, mọi observation đáng giữ
+Bài báo thực thường tạo cây sâu 4–7 mức, >= 20 lá. Section nào ít hơn 1 unit / đoạn quan trọng là decompose chưa đủ — chia tiếp và viết lại.
+
+[6] Verify và finish
+- verify_all(). Mỗi lỗi R1..R7 phải được sửa bằng write_unit (cùng id để ghi đè) rồi chạy lại verify_all.
+- Chỉ gọi finish() khi verify_all trả về ok=true; finish() xuất tree.json vào KT_UNITS.
+
+Ràng buộc bắt buộc:
+- Chỉ dùng 6 tool MCP — không shell, không ghi file ngoài write_unit.
+- id snake_case ASCII.
+- explains_parent <= 240 ký tự; body_markdown <= 300 từ; 1 công thức chính / unit.
+- Quan hệ parent/child phải hợp lệ theo bảng ALLOWED_CHILD_TYPES trong schema.
+- Đúng 1 root (parent: null).
+```
+
+**Math in `body_markdown` (viewer):** the HTTP viewer typesets LaTeX with KaTeX. Use inline `\(...\)` or display `\[...\]` (or `$$...$$` blocks). Single `$…$` is **not** math — the tiny markdown preprocessor renders it as monospace `code`. Both prompts above already enforce this.
 
 ## CLI
 
