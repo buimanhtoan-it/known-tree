@@ -1,5 +1,12 @@
 # known-tree
 
+[![npm: @known-tree/cli](https://img.shields.io/npm/v/@known-tree/cli.svg?label=%40known-tree%2Fcli)](https://www.npmjs.com/package/@known-tree/cli)
+[![npm: @known-tree/core](https://img.shields.io/npm/v/@known-tree/core.svg?label=%40known-tree%2Fcore)](https://www.npmjs.com/package/@known-tree/core)
+[![npm: @known-tree/mcp-server](https://img.shields.io/npm/v/@known-tree/mcp-server.svg?label=mcp-server)](https://www.npmjs.com/package/@known-tree/mcp-server)
+[![npm: @known-tree/viewer](https://img.shields.io/npm/v/@known-tree/viewer.svg?label=viewer)](https://www.npmjs.com/package/@known-tree/viewer)
+
+Source: [github.com/buimanhtoan-it/known-tree](https://github.com/buimanhtoan-it/known-tree)
+
 LaTeX → atomic knowledge tree compiler. A CLI, an MCP server, and a built-in
 HTTP viewer in a single package. No VSCode extension required.
 
@@ -20,12 +27,32 @@ paper.tex
   -> http://127.0.0.1:4173  (tree / graph / verify views)
 ```
 
-## Install
+## Install from npm (published packages)
 
-One repo, one install, four packages, no VSCode plugin to publish.
+CLI (recommended for end users):
 
 ```bash
-git clone <this-repo>
+npm install -g @known-tree/cli
+kt help
+```
+
+Other packages (library / MCP / viewer used as dependencies or standalone):
+
+| Package | Registry |
+| ------- | -------- |
+| `@known-tree/cli` | [npmjs.com/package/@known-tree/cli](https://www.npmjs.com/package/@known-tree/cli) |
+| `@known-tree/core` | [npmjs.com/package/@known-tree/core](https://www.npmjs.com/package/@known-tree/core) |
+| `@known-tree/mcp-server` | [npmjs.com/package/@known-tree/mcp-server](https://www.npmjs.com/package/@known-tree/mcp-server) |
+| `@known-tree/viewer` | [npmjs.com/package/@known-tree/viewer](https://www.npmjs.com/package/@known-tree/viewer) |
+
+`repository`, `homepage`, and `bugs` in each `package.json` already point at this GitHub repo so npm shows **Repository** / **Homepage** links back to GitHub automatically.
+
+## Install from source (clone)
+
+One repo, one install, four packages.
+
+```bash
+git clone https://github.com/buimanhtoan-it/known-tree.git
 cd known-tree
 npm install        # also runs `npm run build` via the prepare script
 ```
