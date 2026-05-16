@@ -1,6 +1,6 @@
 {
   "name": "@known-tree/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "`kt` command-line entry point for known-tree.",
   "license": "MIT",
   "repository": {
@@ -27,9 +27,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@known-tree/core": "0.1.0",
-    "@known-tree/mcp-server": "0.1.0",
-    "@known-tree/viewer": "0.1.0"
+    "@known-tree/core": "0.1.1",
+    "@known-tree/mcp-server": "0.1.1",
+    "@known-tree/viewer": "0.1.1"
   },
   "devDependencies": {
     "@types/node": "^20.19.0",

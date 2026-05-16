@@ -1,6 +1,6 @@
 {
   "name": "@known-tree/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Schemas, parser, writer, verifier for known-tree.",
   "license": "MIT",
   "repository": {

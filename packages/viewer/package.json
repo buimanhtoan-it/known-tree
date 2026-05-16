@@ -1,6 +1,6 @@
 {
   "name": "@known-tree/viewer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Self-contained HTTP viewer for known-tree knowledge trees.",
   "license": "MIT",
   "repository": {
@@ -26,7 +26,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@known-tree/core": "0.1.0"
+    "@known-tree/core": "0.1.1"
   },
   "devDependencies": {
     "@types/node": "^20.19.0",

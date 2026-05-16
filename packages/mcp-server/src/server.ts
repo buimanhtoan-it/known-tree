@@ -34,7 +34,7 @@ export async function createServer(opts: CreateServerOpts): Promise<{
 
   const server = new RpcServer({
     name: "known-tree",
-    version: "0.1.0",
+    version: "0.1.1",
   });
 
   server.register({

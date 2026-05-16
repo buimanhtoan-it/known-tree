@@ -130,7 +130,7 @@ async function handle(
     return;
   }
   if (path === "/api/info") {
-    sendJson(res, 200, { unitsDir, version: "0.1.0" });
+    sendJson(res, 200, { unitsDir, version: "0.1.1" });
     return;
   }
   if (path === "/api/units") {

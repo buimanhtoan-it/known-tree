@@ -103,7 +103,7 @@ echo '{
         "KT_PAPER": "fixtures/golden/attention/paper.tex",
         "KT_UNITS": "build/attention/units",
         "KT_CACHE": "build/attention/.cache",
-        "KT_MODEL": "claude-3.5-sonnet"
+        "KT_MODEL": "claude-opus-4-7"
       }
     }
   }
@@ -112,14 +112,39 @@ echo '{
 # 2. start the viewer in another terminal
 kt view build/attention/units --open
 
-# 3. in Cursor, paste docs/AI_CONTRACT.md and tell Claude:
-#    "Build the knowledge tree for $KT_PAPER. Follow the contract.
-#     Stop only when finish() returns ok=true."
+# 3. in Cursor: open/fetch the contract (repo file docs/AI_CONTRACT.md or
+#    GitHub raw link below), then paste a sample prompt under "Sample prompts".
 ```
 
 See [`docs/CURSOR_MCP.md`](docs/CURSOR_MCP.md) for the full setup and
 [`docs/AI_CONTRACT.md`](docs/AI_CONTRACT.md) for the protocol Claude
-follows.
+follows (same text on GitHub:
+https://github.com/buimanhtoan-it/known-tree/blob/main/docs/AI_CONTRACT.md).
+
+### Sample prompts (use the MCP effectively)
+
+If the workspace is not this repo (e.g. you only installed `kt` globally), the model cannot read `./docs/AI_CONTRACT.md` locally—have it open the **canonical contract URL** embedded in each prompt below, or paste [`docs/AI_CONTRACT.md`](docs/AI_CONTRACT.md) yourself.
+
+The model should only use the six MCP tools from known-tree: `get_ast`, `list_units`, `propose_unit`, `write_unit`, `verify_all`, and `finish`.
+
+**English — full extraction**
+
+```text
+You are connected to the "known-tree" MCP. Env: KT_PAPER, KT_UNITS, KT_CACHE (already set by the server).
+
+1. Fetch and follow the orchestrator contract at https://raw.githubusercontent.com/buimanhtoan-it/known-tree/main/docs/AI_CONTRACT.md (same as docs/AI_CONTRACT.md in the repo)—schemas, verifier rules, unit boundaries, and tool loop—exactly.
+2. Build the atomic knowledge tree for the paper at KT_PAPER. Output units under KT_UNITS.
+3. Use only these MCP tools: get_ast, list_units, propose_unit, write_unit, verify_all, finish. Follow the loop in the contract: get_ast → for each chunk propose_unit → write_unit (repair until propose_unit is clean) → verify_all when needed → finish only when verify_all is ok=true.
+4. Stop only when finish returns ok=true. If verify fails, fix units and re-run verify_all before calling finish.
+```
+
+**Tiếng Việt — tóm tắt cùng mục tiêu**
+
+```text
+Đọc kỹ contract tại https://raw.githubusercontent.com/buimanhtoan-it/known-tree/main/docs/AI_CONTRACT.md (tương đương docs/AI_CONTRACT.md trong repo). Dựng cây kiến thức cho bài ở KT_PAPER, ghi unit vào KT_UNITS. Chỉ dùng đúng 6 tool MCP: get_ast, list_units, propose_unit, write_unit, verify_all, finish. Lặp propose/write cho từng chunk, dùng list_units khi cần đồng bộ trạng thái đĩa, chạy verify_all trước finish, chỉ finish khi verify_all ok=true.
+```
+
+**Math in `body_markdown` (viewer):** the HTTP viewer typesets LaTeX with KaTeX. Prefer inline `\(...\)` or display `\[...\]` (or `$$...$$` blocks). Do not rely on a single `$…$` for formulas—that form is rendered as monospace `code` by the tiny markdown preprocessor.
 
 ## CLI
 
@@ -187,7 +212,7 @@ endpoints + path-traversal safety.
 - LLM-as-judge semantic validation
 - Cross-paper unit merging / dedup
 - MSCT (Minimum Semantic Compression Tree) optimizer
-- KaTeX-based math rendering in the viewer
+- ~~KaTeX-based math rendering in the viewer~~ (basic KaTeX for `\(` `\[` / `$$` in unit bodies)
 - Live `kt watch` mode (recompile on .tex edits)
 
 ## License

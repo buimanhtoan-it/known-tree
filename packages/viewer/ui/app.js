@@ -168,6 +168,11 @@
         renderAll();
       })
     );
+
+    const bodyEl = host.querySelector(".body");
+    if (bodyEl) {
+      typesetMathInBody(bodyEl);
+    }
   }
 
   function linkId(id) {
@@ -180,6 +185,40 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  /**
+   * Typeset LaTeX in unit bodies after `renderMarkdown`: KaTeX auto-render
+   * for \\(…\\), \\[…\\], $$…$$, then legacy .math blocks from $$ preprocessing.
+   */
+  function typesetMathInBody(root) {
+    if (typeof renderMathInElement === "function") {
+      renderMathInElement(root, {
+        delimiters: [
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "$$", right: "$$", display: true },
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+        throwOnError: false,
+        strict: false,
+      });
+    }
+    if (typeof katex !== "undefined") {
+      root.querySelectorAll(".math").forEach((el) => {
+        if (el.querySelector(".katex")) return;
+        const tex = el.textContent.trim();
+        if (!tex) return;
+        try {
+          katex.render(tex, el, {
+            displayMode: el.tagName === "DIV",
+            throwOnError: false,
+          });
+        } catch (_) {
+          /* keep fallback mono from markdown */
+        }
+      });
+    }
   }
 
   function renderGraph() {

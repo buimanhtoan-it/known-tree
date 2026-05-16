@@ -4,6 +4,20 @@ All notable changes to known-tree are documented here. Format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses semantic versioning.
 
+## [0.1.1] - 2026-05-16
+
+### Changed
+
+- **Viewer**: KaTeX (jsDelivr) + auto-render so `body_markdown` can use LaTeX
+  `\(...\)`, `\[...\]`, and `$$...$$` with proper math typesetting; legacy `.math`
+  blocks from `$$` are rendered when possible.
+
+### Docs
+
+- README and `docs/CURSOR_MCP.md`: copy-paste MCP prompts (EN/Vi), GitHub raw URL
+  for [`docs/AI_CONTRACT.md`](docs/AI_CONTRACT.md) when the workspace has no repo
+  clone (e.g. global `kt` only).
+
 ## [0.1.0] - 2026-05-16
 
 First release-candidate. Single-install, no VSCode extension required.

@@ -7,8 +7,9 @@
  *   **bold**, *italic*, `code`
  *   ```fenced``` code blocks (no language highlighting)
  *   - / * / 1. lists
- *   $$display math$$  -> rendered as boxed mono
- *   $inline math$     -> rendered as <code>
+ *   $$display math$$  -> legacy boxed block; KaTeX typesets .math blocks in app.js
+ *   $inline math$     -> rendered as <code> (use \\( … \\) for real inline math)
+ *   LaTeX \\( … \\), \\[ … \\]  -> left in HTML text; KaTeX auto-render in app.js
  *   paragraphs (blank-line separated)
  *
  * Safe-by-default: input is HTML-escaped before any markdown rules apply.

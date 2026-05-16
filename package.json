@@ -1,7 +1,7 @@
 {
   "name": "known-tree",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "LaTeX -> atomic knowledge tree compiler (CLI + MCP server + HTTP viewer).",
   "license": "MIT",
   "repository": {
