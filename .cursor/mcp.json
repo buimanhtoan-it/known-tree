@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "known-tree": {
+      "command": "node",
+      "args": [
+        "D:/PROGRAMING-EXTENSIONS/known-tree/packages/mcp-server/dist/bin.js"
+      ],
+      "env": {
+        "KT_PAPER": "D:/PROGRAMING-EXTENSIONS/known-tree/fixtures/golden/attention/paper.tex",
+        "KT_UNITS": "D:/PROGRAMING-EXTENSIONS/known-tree/build/attention/units3",
+        "KT_CACHE": "D:/PROGRAMING-EXTENSIONS/known-tree/build/attention/.cache",
+        "KT_MODEL": "claude-3.5-sonnet"
+      }
+    }
+  }
+}

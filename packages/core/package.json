@@ -1,0 +1,43 @@
+{
+  "name": "@known-tree/core",
+  "version": "0.1.0",
+  "description": "Schemas, parser, writer, verifier for known-tree.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/buimanhtoan-it/known-tree.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/buimanhtoan-it/known-tree#readme",
+  "bugs": {
+    "url": "https://github.com/buimanhtoan-it/known-tree/issues"
+  },
+  "engines": { "node": ">=20" },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./schema": "./dist/schema.js",
+    "./parser": "./dist/parser/index.js",
+    "./verifier": "./dist/verifier/index.js",
+    "./writer": "./dist/writer/index.js",
+    "./cache": "./dist/cache.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "typescript": "^5.5.4",
+    "vitest": "^2.1.9"
+  }
+}

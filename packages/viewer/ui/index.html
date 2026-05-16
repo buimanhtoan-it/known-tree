@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>known-tree viewer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="title">known-tree</div>
+      <div class="path" id="paperPath"></div>
+      <div class="spacer"></div>
+      <button id="reloadBtn" title="reload from disk">reload</button>
+      <button data-view="tree" class="viewBtn active">tree</button>
+      <button data-view="graph" class="viewBtn">graph</button>
+      <button data-view="verify" class="viewBtn">verify</button>
+    </header>
+    <main>
+      <aside id="sidebar">
+        <input id="search" type="search" placeholder="search id or type..." />
+        <div id="treeView"></div>
+      </aside>
+      <section id="content">
+        <div id="treePane" class="pane active">
+          <div id="detail">
+            <p class="hint">Select a unit on the left.</p>
+          </div>
+        </div>
+        <div id="graphPane" class="pane">
+          <svg id="graph" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div id="verifyPane" class="pane">
+          <div id="verifyReport"></div>
+        </div>
+      </section>
+    </main>
+    <script src="/static/markdown.js"></script>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

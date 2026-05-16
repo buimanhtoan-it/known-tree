@@ -1,0 +1,48 @@
+{
+  "name": "known-tree",
+  "private": true,
+  "version": "0.1.0",
+  "description": "LaTeX -> atomic knowledge tree compiler (CLI + MCP server + HTTP viewer).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/buimanhtoan-it/known-tree.git"
+  },
+  "homepage": "https://github.com/buimanhtoan-it/known-tree#readme",
+  "bugs": {
+    "url": "https://github.com/buimanhtoan-it/known-tree/issues"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "bin": {
+    "kt": "./packages/cli/dist/bin.js"
+  },
+  "scripts": {
+    "build": "npm run build -w @known-tree/core && npm run build -w @known-tree/mcp-server && npm run build -w @known-tree/viewer && npm run build -w @known-tree/cli",
+    "prepare": "npm run build",
+    "test": "npm run build && npm run -ws --if-present test",
+    "clean": "npm run -ws --if-present clean",
+    "demo": "npm run build && node packages/cli/dist/bin.js compile fixtures/golden/attention/paper.tex --out build/attention/units --clean",
+    "verify:demo": "node packages/cli/dist/bin.js verify build/attention/units",
+    "view:demo": "node packages/cli/dist/bin.js view build/attention/units --open"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "typescript": "^5.5.4",
+    "vitest": "^2.1.9"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "latex",
+    "knowledge-graph",
+    "scientific-papers",
+    "mcp",
+    "claude",
+    "cursor",
+    "compiler",
+    "research"
+  ]
+}

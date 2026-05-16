@@ -1,0 +1,38 @@
+{
+  "name": "@known-tree/mcp-server",
+  "version": "0.1.0",
+  "description": "MCP server exposing known-tree tools to an LLM orchestrator.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/buimanhtoan-it/known-tree.git",
+    "directory": "packages/mcp-server"
+  },
+  "homepage": "https://github.com/buimanhtoan-it/known-tree#readme",
+  "bugs": {
+    "url": "https://github.com/buimanhtoan-it/known-tree/issues"
+  },
+  "engines": { "node": ">=20" },
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "known-tree-mcp": "./dist/bin.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@known-tree/core": "0.1.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "typescript": "^5.5.4",
+    "vitest": "^2.1.9"
+  }
+}

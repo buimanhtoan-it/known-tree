@@ -1,0 +1,64 @@
+\documentclass{article}
+\title{Attention Is All You Need (excerpt)}
+\author{Vaswani et al.}
+
+\begin{document}
+
+\begin{abstract}
+We propose the Transformer, a sequence transduction model based entirely on
+attention mechanisms. We replace recurrent and convolutional layers with
+self-attention and rely on positional encodings to inject sequence order.
+\end{abstract}
+
+\section{Introduction}
+Recurrent models constrain parallelization. We propose the Transformer, which
+relies solely on self-attention. We cite prior work \cite{bahdanau2014}.
+
+\section{Background}
+We define notation. Let $Q$, $K$, $V$ be the query, key, and value matrices.
+
+\begin{definition}\label{def:attention}
+The scaled dot-product attention is a function of $Q$, $K$, and $V$ that
+returns a weighted sum of values.
+\end{definition}
+
+\begin{equation}\label{eq:scaled_dot}
+\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}}\right) V
+\end{equation}
+
+\section{Model Architecture}
+The Transformer follows an encoder-decoder structure.
+
+\subsection{Encoder}
+The encoder is a stack of identical layers. Each layer has a multi-head
+self-attention sub-layer followed by a feed-forward sub-layer.
+
+\begin{definition}\label{def:multihead}
+Multi-head attention applies $h$ parallel attention heads in different
+projection subspaces and concatenates their outputs.
+\end{definition}
+
+\subsection{Decoder}
+The decoder is also a stack of identical layers, with an additional
+encoder-decoder attention sub-layer.
+
+\subsection{Positional Encoding}
+Since the model has no recurrence, we inject positional information via
+sinusoidal encodings.
+
+\section{Training}
+We train on WMT 2014 English-to-German with Adam.
+
+\begin{assumption}
+Inputs are tokenized with byte-pair encoding.
+\end{assumption}
+
+\section{Results}
+The Transformer outperforms prior best models on BLEU score.
+
+\begin{theorem}
+Self-attention has constant maximum path length, enabling parallel
+computation of dependencies regardless of distance.
+\end{theorem}
+
+\end{document}
